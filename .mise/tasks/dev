@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Build the extension and open it in Chrome, reloading on change"
+
+set -euo pipefail
+
+bun run dev

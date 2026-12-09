@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Build the extension into .output/chrome-mv3, ready to load in Chrome"
+
+set -euo pipefail
+
+bun run build

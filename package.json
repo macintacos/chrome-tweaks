@@ -1,0 +1,18 @@
+{
+  "name": "chrome-tweaks",
+  "description": "Small tweaks to Chrome, packaged as a WXT extension.",
+  "version": "0.1.0",
+  "private": true,
+  "homepage": "https://github.com/macintacos/chrome-tweaks",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "postinstall": "wxt prepare"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wxt": "^0.21.5"
+  }
+}
