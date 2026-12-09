@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+#MISE description="Release Browser Tweaks: dispatch the CI workflow that bumps, tags, and submits to the Chrome Web Store"
+#USAGE arg "<bump>" help="Which semver part to bump" {
+#USAGE   choices "patch" "minor" "major"
+#USAGE }
+#USAGE flag "--notes-file <path>" help="Release notes for the GitHub Release (generated when omitted)"
+
+set -euo pipefail
+
+args=(workflow run release.yml --ref main -f "bump=${usage_bump:?}")
+if [ -n "${usage_notes_file:-}" ]; then
+	[ -f "$usage_notes_file" ] || {
+		printf 'notes file not found: %s\n' "$usage_notes_file" >&2
+		exit 1
+	}
+	args+=(-F "notes=@$usage_notes_file")
+fi
+
+gh "${args[@]}"

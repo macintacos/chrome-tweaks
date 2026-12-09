@@ -66,7 +66,31 @@ mise run format     # format every file
 mise run lint       # lint and type-check
 mise run test       # run the test suite
 mise run preflight  # format-check, lint, and test
+mise run release <patch|minor|major> [--notes-file <path>]  # see Releases
 ```
+
+## Releases
+
+In Claude Code, run `/release-chrome-tweaks [patch|minor|major]`. The skill computes the
+next version, writes the release notes, asks you once to confirm both, then runs the
+release below and reports the GitHub Release.
+
+`mise run release <bump> [--notes-file <path>]` runs `gh workflow run` on
+[`.github/workflows/release.yml`](.github/workflows/release.yml). On main, the workflow
+checks the store secrets, runs preflight, bumps `package.json`, and zips the extension. It
+then commits the bump to main through GitHub's API (so the commit is signed), tags it
+`vX.Y.Z`, submits the zip to the Chrome Web Store with `wxt submit`, and creates the
+GitHub Release with your notes, or with GitHub's generated notes when you pass none.
+
+Only the repository owner can run it. It uses the `chrome-web-store` environment, which
+allows only main and holds four secrets: `CHROME_EXTENSION_ID`, `CHROME_PUBLISHER_ID`,
+`CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL`, and `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY`. The
+workflow uses the Chrome Web Store's v2 API with the Google Cloud service account linked
+to the publisher.
+
+To rotate the key, create a new JSON key for the service account in Google Cloud, set
+`CHROME_SERVICE_ACCOUNT_PRIVATE_KEY` in the environment to its `private_key`, then delete
+the old key.
 
 ## License
 

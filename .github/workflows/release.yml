@@ -1,0 +1,90 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which semver part to bump
+        required: true
+        default: patch
+        type: choice
+        options: [patch, minor, major]
+      notes:
+        description: Release notes for the GitHub Release (generated when empty)
+        required: false
+        type: string
+permissions: {}
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    environment: chrome-web-store
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.1.1
+        with:
+          cache: false
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+      - run: bun install --frozen-lockfile
+      - name: Check the store secrets
+        run: bun scripts/release-cli.ts check-secrets
+        env:
+          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+          CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
+      - run: mise run preflight
+      - name: Set the version
+        id: bump
+        run: echo "version=$(bun scripts/release-cli.ts version "$BUMP")" >> "$GITHUB_OUTPUT"
+        env:
+          BUMP: ${{ inputs.bump }}
+      - name: Zip the extension
+        run: bunx wxt zip
+      # Commit before submit: expectedHeadOid fails the commit cleanly if main moved, before the store sees anything.
+      # GitHub signs a commit made through its API, not one pushed with git, so this passes a signed-commits rule on main.
+      - name: Commit and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          sha="$(jq -n --rawfile pkg package.json '{
+            query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+            variables: {input: {
+              branch: {repositoryNameWithOwner: env.GITHUB_REPOSITORY, branchName: "main"},
+              expectedHeadOid: env.GITHUB_SHA,
+              message: {headline: "chore: bump version to \(env.VERSION)"},
+              fileChanges: {additions: [{path: "package.json", contents: ($pkg | @base64)}]}
+            }}
+          }' | gh api graphql --input - -q .data.createCommitOnBranch.commit.oid)"
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$sha"
+      - name: Submit to the Chrome Web Store
+        run: bunx wxt submit --chrome-zip ".output/chrome-tweaks-$VERSION-chrome.zip"
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+          CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
+          CHROME_API_VERSION: v2
+          CHROME_SKIP_SUBMIT_REVIEW: "false"
+          CHROME_CANCEL_PENDING: "false"
+          CHROME_SKIP_REVIEW: "false"
+          CHROME_PUBLISH_TYPE: DEFAULT_PUBLISH
+          CHROME_DEPLOY_PERCENTAGE: "100"
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bump.outputs.version }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          notes=(--generate-notes)
+          if [ -n "$NOTES" ]; then notes=(--notes "$NOTES"); fi
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --title "v$VERSION" "${notes[@]}"
