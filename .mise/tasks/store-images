@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#MISE description="Render the Chrome Web Store listing images from store/images.html into store/*.png"
+
+set -euo pipefail
+
+chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+render() {
+	local name=$1 size=$2
+	"$chrome" --headless --hide-scrollbars --force-device-scale-factor=1 \
+		--default-background-color=00000000 --window-size="$size" \
+		--screenshot="$PWD/store/$name.png" "file://$PWD/store/images.html#$name" 2>/dev/null
+}
+
+render icon 128,128
+render promo 440,280
+render screenshot 1280,800
+file store/*.png

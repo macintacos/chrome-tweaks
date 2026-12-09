@@ -53,6 +53,10 @@ hot reload. Production builds don't.
 `node scripts/generate-icons.mjs` draws the grey chain-link icon and writes
 `public/icon/{16,32,48,128}.png`. WXT finds icons there and adds them to the manifest.
 
+The Chrome Web Store listing's images live in `store/`: the store icon, the small promo
+tile, and the screenshot. `mise run store-images` renders each from
+[`store/images.html`](store/images.html) with headless Chrome.
+
 ## Development
 
 Tooling is pinned with [mise](https://mise.jdx.dev); git hooks run through

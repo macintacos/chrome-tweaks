@@ -1,0 +1,364 @@
+<!doctype html>
+<!-- Chrome Web Store listing images; `mise run store-images` renders each section to store/<id>.png. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Browser Tweaks store images</title>
+    <style>
+      :root {
+        --brand: #0f766e;
+        --on-brand: #ffffff;
+        --on-brand-secondary: #d9f2ee;
+        --canvas: #e4efec;
+        --text: #10201d;
+        --text-secondary: #34504b;
+        --frame: #dde3e8;
+        --chrome: #ffffff;
+        --omnibox: #eef1f4;
+        --page-text: #4a5560;
+        --menu: #ececec;
+        --menu-text: #1d1d1f;
+        --menu-separator: #d0d0d0;
+        --menu-highlight: #0a63d6;
+        --on-menu-highlight: #ffffff;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+      }
+
+      section:not(:target) {
+        display: none !important;
+      }
+
+      .chain {
+        display: block;
+        color: var(--on-brand);
+      }
+
+      #icon {
+        width: 128px;
+        height: 128px;
+        display: grid;
+        place-items: center;
+      }
+
+      /* The store wants 96×96 artwork inside 16px of transparent padding. */
+      .tile {
+        width: 96px;
+        height: 96px;
+        border-radius: 22px;
+        background: var(--brand);
+        display: grid;
+        place-items: center;
+      }
+
+      .tile .chain {
+        width: 60px;
+        height: 60px;
+      }
+
+      #promo {
+        width: 440px;
+        height: 280px;
+        box-sizing: border-box;
+        padding: 0 36px;
+        background: var(--brand);
+        color: var(--on-brand);
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+
+      #promo .chain {
+        flex: none;
+        width: 76px;
+        height: 76px;
+      }
+
+      #promo h1 {
+        margin: 0 0 8px;
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      #promo p {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 1.35;
+        color: var(--on-brand-secondary);
+      }
+
+      #screenshot {
+        width: 1280px;
+        height: 800px;
+        background: var(--canvas);
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Drawn at macOS's own menu metrics, then enlarged so the menu stays legible when the store scales the image down. */
+      .window {
+        zoom: 1.5;
+        position: absolute;
+        left: 66.667px;
+        top: 32px;
+        width: 720px;
+        height: 404px;
+        background: var(--chrome);
+        border-radius: 10px;
+        box-shadow:
+          0 0 0 0.5px rgb(0 0 0 / 0.18),
+          0 12px 40px rgb(0 0 0 / 0.16);
+        overflow: hidden;
+        font-size: 13px;
+        color: var(--menu-text);
+      }
+
+      .tabstrip {
+        height: 38px;
+        background: var(--frame);
+        display: flex;
+        align-items: flex-end;
+        padding: 0 8px;
+        gap: 2px;
+      }
+
+      .lights {
+        display: flex;
+        gap: 8px;
+        padding: 0 14px 13px 6px;
+      }
+
+      .lights i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #ff5f57;
+      }
+
+      .lights i:nth-child(2) {
+        background: #febc2e;
+      }
+
+      .lights i:nth-child(3) {
+        background: #28c840;
+      }
+
+      .tab {
+        width: 200px;
+        height: 30px;
+        box-sizing: border-box;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 8px 8px 0 0;
+        font-size: 12px;
+        color: var(--page-text);
+        white-space: nowrap;
+        overflow: hidden;
+      }
+
+      .tab.active {
+        background: var(--chrome);
+        color: var(--menu-text);
+      }
+
+      .favicon {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        display: grid;
+        place-items: center;
+        font-size: 10px;
+        font-weight: 700;
+        color: #fff;
+      }
+
+      .toolbar {
+        height: 36px;
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        border-bottom: 1px solid var(--frame);
+      }
+
+      .omnibox {
+        flex: 1;
+        height: 26px;
+        border-radius: 13px;
+        background: var(--omnibox);
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+        font-size: 12.5px;
+        color: var(--menu-text);
+      }
+
+      .page {
+        padding: 28px 40px;
+        color: var(--page-text);
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .page h2 {
+        margin: 0 0 10px;
+        font-size: 20px;
+        color: var(--menu-text);
+      }
+
+      .page p {
+        margin: 0 0 10px;
+        max-width: 560px;
+      }
+
+      .menu {
+        position: absolute;
+        left: 292px;
+        top: 30px;
+        width: 236px;
+        margin: 0;
+        padding: 5px;
+        list-style: none;
+        background: var(--menu);
+        border-radius: 7px;
+        box-shadow:
+          0 0 0 0.5px rgb(0 0 0 / 0.22),
+          0 10px 28px rgb(0 0 0 / 0.22);
+      }
+
+      .menu li {
+        height: 22px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 10px 0 22px;
+        border-radius: 4px;
+      }
+
+      .menu hr {
+        border: 0;
+        border-top: 1px solid var(--menu-separator);
+        margin: 5px 10px;
+      }
+
+      .menu .copy-link {
+        padding-left: 6px;
+        background: var(--menu-highlight);
+        color: var(--on-menu-highlight);
+        font-weight: 500;
+      }
+
+      .copy-link img {
+        width: 16px;
+        height: 16px;
+      }
+
+      .cursor {
+        position: absolute;
+        left: 416px;
+        top: 214px;
+        width: 14px;
+      }
+
+      .caption {
+        position: absolute;
+        left: 100px;
+        right: 100px;
+        top: 692px;
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.35;
+        color: var(--text-secondary);
+      }
+
+      .caption strong {
+        color: var(--text);
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <!-- The same two pills public/icon/*.png draws (scripts/generate-icons.mjs's LINK), as vector strokes. -->
+      <symbol id="chain" viewBox="0 0 1 1">
+        <g transform="rotate(-45 .5 .5)" fill="none" stroke="currentColor" stroke-width=".11">
+          <rect x=".42" y=".37" width=".5" height=".26" rx=".13" />
+          <rect x=".08" y=".37" width=".5" height=".26" rx=".13" />
+        </g>
+      </symbol>
+    </svg>
+
+    <section id="icon">
+      <div class="tile"><svg class="chain"><use href="#chain" /></svg></div>
+    </section>
+
+    <section id="promo">
+      <svg class="chain"><use href="#chain" /></svg>
+      <div>
+        <h1>Browser Tweaks</h1>
+        <p>Copy any tab's link straight from its right-click menu.</p>
+      </div>
+    </section>
+
+    <section id="screenshot">
+      <div class="window">
+        <div class="tabstrip">
+          <div class="lights"><i></i><i></i><i></i></div>
+          <div class="tab">
+            <span class="favicon" style="background: #6d28d9">P</span>Pull requests
+          </div>
+          <div class="tab active">
+            <span class="favicon" style="background: #0f766e">R</span>chrome-tweaks/README.md
+          </div>
+          <div class="tab">
+            <span class="favicon" style="background: #b45309">W</span>WXT docs
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="omnibox">github.com/macintacos/chrome-tweaks/blob/main/README.md</div>
+        </div>
+        <div class="page">
+          <h2>chrome-tweaks</h2>
+          <p>
+            Browser Tweaks is a Chrome extension, built with WXT, that collects small tweaks to
+            Chrome. It needs Chrome 150 or later.
+          </p>
+          <p>
+            Right-click a tab in the tab strip and choose Copy Link to copy that tab's URL to the
+            clipboard. There's no popup or notification: the menu item is the whole UI.
+          </p>
+        </div>
+        <ul class="menu" role="menu">
+          <li>New Tab to the Right</li>
+          <li>Add Tab to New Group</li>
+          <li>Move Tab to New Window</li>
+          <hr />
+          <li>Reload</li>
+          <li>Duplicate</li>
+          <li>Pin</li>
+          <li>Mute Site</li>
+          <hr />
+          <li class="copy-link"><img src="../public/icon/32.png" alt="" />Copy Link</li>
+          <hr />
+          <li>Close</li>
+          <li>Close Other Tabs</li>
+        </ul>
+        <svg class="cursor" viewBox="0 0 14 21" aria-hidden="true">
+          <path d="M1 1v16l4-4 3 7 3-1-3-7h5z" fill="#000" stroke="#fff" stroke-width="1.2" />
+        </svg>
+      </div>
+      <p class="caption">
+        <strong>Right-click a tab, then choose Copy Link.</strong> Its URL is on your clipboard.
+      </p>
+    </section>
+  </body>
+</html>
