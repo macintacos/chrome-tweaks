@@ -1,6 +1,6 @@
 # chrome-tweaks
 
-**Chrome Tweaks** is a Chrome extension, built with [WXT](https://wxt.dev), that collects
+**Browser Tweaks** is a Chrome extension, built with [WXT](https://wxt.dev), that collects
 small tweaks to Chrome. It needs **Chrome 150 or later**.
 
 ## Tweaks
