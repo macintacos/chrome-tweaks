@@ -1,6 +1,57 @@
 # chrome-tweaks
 
-Small tweaks to Chrome, packaged as a [WXT](https://wxt.dev) extension.
+**Chrome Tweaks** is a Chrome extension, built with [WXT](https://wxt.dev), that collects
+small tweaks to Chrome. It needs **Chrome 150 or later**.
+
+## Tweaks
+
+### Copy Link
+
+Right-click a tab in the tab strip and choose **Copy Link** to copy that tab's URL to the
+clipboard. There's no popup or notification: the menu item is the whole UI. Chrome shows
+the extension's icon next to the item, and extensions can't hide it. Chrome 150 is the
+first version that lets extensions add items to this menu.
+
+It uses three permissions and no host access:
+
+- `contextMenus` adds the menu item.
+- `offscreen` lets it write to the clipboard. The service worker has no DOM, so a hidden
+  offscreen document does the copy.
+- `clipboardWrite` lets that document's copy through; without it, Chrome blocks the write.
+  Chrome shows it at install as "Modify data you copy and paste".
+
+The URL comes from the click event's `pageUrl`, so it doesn't need the `tabs` permission.
+
+## Build and install
+
+```sh
+mise run build   # runs `wxt build`; output goes to .output/chrome-mv3
+```
+
+Then load it in Chrome:
+
+1. Open `chrome://extensions`.
+2. Turn on **Developer mode**.
+3. Click **Load unpacked** and choose the `.output/chrome-mv3` folder.
+
+After a rebuild, click the reload button on the extension's card.
+
+## Dev mode
+
+```sh
+mise run dev     # runs `wxt`
+```
+
+WXT builds into `.output/chrome-mv3-dev`, opens a Chrome window with the extension loaded,
+and reloads it when files change. That Chrome must be version 150 or later. If WXT finds
+an older one, point it at a newer build with `binaries: { chrome: "/path/to/chrome" }` in
+a `web-ext.config.ts`. Dev builds also request `tabs` and `scripting`, which WXT uses for
+hot reload. Production builds don't.
+
+## Icons
+
+`node scripts/generate-icons.mjs` draws the grey chain-link icon and writes
+`public/icon/{16,32,48,128}.png`. WXT finds icons there and adds them to the manifest.
 
 ## Development
 
